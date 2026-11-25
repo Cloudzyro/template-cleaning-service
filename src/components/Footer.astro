@@ -1,0 +1,113 @@
+---
+import { site, areas } from "../data/site";
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="name">{site.fullName}</p>
+      <p class="muted">Cleaning homes and offices in {site.address.city} since {site.founded}.</p>
+      <ul class="facts">
+        {site.facts.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>Office hours</h2>
+      <dl>
+        {
+          site.hours.map((h) => (
+            <div>
+              <dt>{h.days}</dt>
+              <dd>{h.time}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <p><a class="tnum" href={`tel:${site.phone.replace(/[^0-9]/g, "")}`}>{site.phone}</a></p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="muted">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postal}</p>
+    </div>
+    <div>
+      <h2>Areas</h2>
+      <ul class="areas">
+        {areas.map((a) => <li><a href="/areas/">{a.name}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <p class="wrap legal">&copy; {new Date().getFullYear()} {site.fullName}</p>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 0;
+    padding-top: 56px;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+    gap: 32px;
+  }
+  .name {
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .facts {
+    margin-top: 16px;
+    display: grid;
+    gap: 4px;
+    color: var(--ink-2);
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  dl div {
+    display: grid;
+    gap: 0;
+    margin-bottom: 8px;
+  }
+  dt {
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+  dd {
+    margin: 0;
+  }
+  p + p {
+    margin-top: 6px;
+  }
+  .areas {
+    display: grid;
+    gap: 4px;
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  .legal {
+    margin-top: 48px;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

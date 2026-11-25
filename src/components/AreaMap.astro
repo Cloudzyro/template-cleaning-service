@@ -1,0 +1,43 @@
+---
+// A simple drawn map of the service areas, from the shapes in src/data/site.ts.
+import { areas, site } from "../data/site";
+---
+
+<figure class="area-map">
+  <svg viewBox="0 0 480 360" role="img" aria-label={`Map of the areas we clean: ${areas.map((a) => a.name).join(", ")}`}>
+    <rect width="480" height="360" rx="16" fill="#eef2f7" />
+    {
+      areas.map((a, i) => (
+        <polygon
+          points={a.shape}
+          fill={i === 0 ? "#d6e3f6" : "#ffffff"}
+          stroke="#13202f"
+          stroke-opacity="0.18"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      ))
+    }
+    <path d="M10 300 C 120 280, 180 330, 300 300 S 440 250, 476 270" fill="none" stroke="#b9cbe4" stroke-width="8" stroke-linecap="round" />
+    {
+      areas.map((a) => (
+        <text x={a.label[0]} y={a.label[1]} text-anchor="middle" font-size="13" font-family="Lexend Variable, sans-serif" fill="#13202f">
+          {a.name}
+        </text>
+      ))
+    }
+    <circle cx={areas[0].label[0]} cy={areas[0].label[1] + 18} r="5" fill="#1f5fbf" />
+  </svg>
+  <figcaption class="muted">The dot is our office on {site.address.street.split(",")[0]}. Halden Park gets same-week visits.</figcaption>
+</figure>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+</style>

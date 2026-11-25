@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import AreaMap from "../components/AreaMap.astro";
+import { site, areas } from "../data/site";
+---
+
+<Base title="Service areas" description={`Towns and ZIP codes ${site.fullName} covers around ${site.address.city}.`}>
+  <PageHead title="Service areas" intro={`Six towns around ${site.address.city}. Not sure if you're in? Check your ZIP code below.`} />
+
+  <section class="wrap layout" aria-label="Towns and ZIP codes">
+    <div>
+      <form class="zip" role="search" data-zip>
+        <label class="field">
+          <span>Your ZIP code</span>
+          <input name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="43224" autocomplete="postal-code" />
+        </label>
+        <p class="result" role="status" aria-live="polite"></p>
+      </form>
+      <table>
+        <thead>
+          <tr><th scope="col">Town</th><th scope="col">ZIP codes</th><th scope="col">Visits</th></tr>
+        </thead>
+        <tbody>
+          {
+            areas.map((a) => (
+              <tr data-zips={a.zips.join(",")}>
+                <th scope="row">{a.name}</th>
+                <td class="tnum">{a.zips.join(", ")}</td>
+                <td>{a.note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <AreaMap />
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-zip]").forEach((form) => {
+    const input = form.querySelector<HTMLInputElement>("input")!;
+    const result = form.querySelector<HTMLElement>(".result")!;
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>("tr[data-zips]")];
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+    });
+    input.addEventListener("input", () => {
+      const zip = input.value.trim();
+      rows.forEach((r) => r.classList.remove("match"));
+      if (zip.length < 5) {
+        result.textContent = "";
+        return;
+      }
+      const row = rows.find((r) => (r.dataset.zips ?? "").split(",").includes(zip));
+      if (row) {
+        row.classList.add("match");
+        result.textContent = `Yes, ${zip} is in ${row.querySelector("th")?.textContent}.`;
+      } else {
+        result.textContent = `${zip} isn't on our list yet. Call us and we'll tell you if we can come.`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: start;
+    padding-bottom: 112px;
+  }
+  .zip {
+    display: grid;
+    gap: 8px;
+    max-width: 280px;
+    margin-bottom: 32px;
+  }
+  .result {
+    font-size: 15px;
+    color: var(--ink-2);
+    min-height: 24px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    vertical-align: top;
+  }
+  thead th {
+    font-size: 14px;
+    color: var(--ink-3);
+    border-bottom-color: var(--line-strong);
+  }
+  tbody th {
+    font-weight: 500;
+  }
+  td:last-child {
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  tr:global(.match) th,
+  tr:global(.match) td {
+    background: var(--accent-soft);
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

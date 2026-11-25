@@ -1,0 +1,412 @@
+---
+// The instant price estimate. All prices come from `pricing` in src/data/site.ts.
+// "Book this clean" carries the choices to /book as query parameters.
+import { pricing, services } from "../data/site";
+import { estimate, defaultChoice } from "../lib/estimate";
+
+const first = estimate(defaultChoice);
+const serviceOptions = services.filter((s) => s.id !== "office");
+const h = pricing.home;
+const o = pricing.office;
+---
+
+<form class="estimator" aria-labelledby="est-title" data-estimator>
+  <div class="top">
+    <h2 id="est-title">Your price</h2>
+    <div class="kind" role="radiogroup" aria-label="Type of place">
+      <label><input type="radio" name="kind" value="home" checked /><span>Home</span></label>
+      <label><input type="radio" name="kind" value="office" /><span>Office</span></label>
+    </div>
+  </div>
+
+  <fieldset class="group">
+    <legend>Service</legend>
+    <div class="seg three">
+      {
+        serviceOptions.map((s, i) => (
+          <label>
+            <input type="radio" name="service" value={s.id} checked={i === 0} />
+            <span>{s.name.replace(" or move out", "/out").replace(" clean", "")}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="group home-only rooms">
+    <div class="stepper">
+      <span id="bed-label">Bedrooms</span>
+      <div class="ctrl">
+        <button type="button" data-step="bedrooms" data-by="-1" aria-label="Fewer bedrooms">-</button>
+        <output id="bedrooms" aria-labelledby="bed-label" class="tnum">{h.bedrooms.default}</output>
+        <button type="button" data-step="bedrooms" data-by="1" aria-label="More bedrooms">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <span id="bath-label">Bathrooms</span>
+      <div class="ctrl">
+        <button type="button" data-step="bathrooms" data-by="-1" aria-label="Fewer bathrooms">-</button>
+        <output id="bathrooms" aria-labelledby="bath-label" class="tnum">{h.bathrooms.default}</output>
+        <button type="button" data-step="bathrooms" data-by="1" aria-label="More bathrooms">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="group office-only" hidden>
+    <label class="slider">
+      <span>Floor area <output class="tnum" id="sqft-out">{o.sqft.default.toLocaleString("en-US")} sq ft</output></span>
+      <input type="range" name="sqft" min={o.sqft.min} max={o.sqft.max} step={o.sqft.step} value={o.sqft.default} />
+    </label>
+  </div>
+
+  <fieldset class="group freq">
+    <legend>How often</legend>
+    <div class="seg four">
+      {
+        pricing.frequencies.map((f) => (
+          <label>
+            <input type="radio" name="frequency" value={f.id} checked={f.id === defaultChoice.frequency} />
+            <span>
+              {f.label}
+              {f.discount > 0 && <small class="tnum">{Math.round(f.discount * 100)}% off</small>}
+            </span>
+          </label>
+        ))
+      }
+    </div>
+    <p class="move-note muted" hidden>Move-in and move-out cleans are one visit.</p>
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>Extras</legend>
+    <div class="extras">
+      {
+        pricing.extras.map((e) => (
+          <label>
+            <input type="checkbox" name="extras" value={e.id} />
+            <span>{e.label}</span>
+            <span class="tnum muted">+${e.price}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="result" aria-live="polite">
+    <div>
+      <p class="label">Estimate per visit</p>
+      <p class="price tnum">
+        $<span data-low>{first.low}</span> to $<span data-high>{first.high}</span>
+      </p>
+      <p class="per muted" data-per>Every 2 weeks, 15% off. Your first visit is at the one-time price.</p>
+    </div>
+    <a class="btn btn-primary" href="/book/" data-book>Book this clean</a>
+  </div>
+</form>
+
+<script>
+  import { estimate, defaultChoice, type Choice } from "../lib/estimate";
+  import { pricing } from "../data/site";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLFormElement>("[data-estimator]").forEach((form) => {
+    const state: Choice = { ...defaultChoice, extras: [] };
+    const low = form.querySelector<HTMLElement>("[data-low]")!;
+    const high = form.querySelector<HTMLElement>("[data-high]")!;
+    const per = form.querySelector<HTMLElement>("[data-per]")!;
+    const book = form.querySelector<HTMLAnchorElement>("[data-book]")!;
+    const homeOnly = form.querySelector<HTMLElement>(".home-only")!;
+    const officeOnly = form.querySelector<HTMLElement>(".office-only")!;
+    const moveNote = form.querySelector<HTMLElement>(".move-note")!;
+    const freqInputs = form.querySelectorAll<HTMLInputElement>('input[name="frequency"]');
+    const sqftOut = form.querySelector<HTMLOutputElement>("#sqft-out")!;
+    let shown = { low: Number(low.textContent), high: Number(high.textContent) };
+    let frame = 0;
+
+    // Tween the figures from the old range to the new one
+    const tweenTo = (target: { low: number; high: number }) => {
+      cancelAnimationFrame(frame);
+      if (reduce) {
+        shown = target;
+        low.textContent = String(target.low);
+        high.textContent = String(target.high);
+        return;
+      }
+      const from = { ...shown };
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 320);
+        const e = 1 - Math.pow(1 - t, 3);
+        shown = {
+          low: Math.round(from.low + (target.low - from.low) * e),
+          high: Math.round(from.high + (target.high - from.high) * e),
+        };
+        low.textContent = String(shown.low);
+        high.textContent = String(shown.high);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    const update = () => {
+      const result = estimate(state);
+      tweenTo(result);
+      homeOnly.hidden = state.kind !== "home";
+      officeOnly.hidden = state.kind !== "office";
+      const isMove = state.service === "move";
+      moveNote.hidden = !isMove;
+      freqInputs.forEach((i) => {
+        i.disabled = isMove;
+      });
+      const freq = pricing.frequencies.find((f) => f.id === result.frequency)!;
+      per.textContent =
+        result.discount > 0
+          ? `${freq.label}, ${Math.round(result.discount * 100)}% off. Your first visit is at the one-time price.`
+          : isMove
+            ? "One visit, for an empty home."
+            : "One visit, no commitment.";
+      const params = new URLSearchParams({
+        kind: state.kind,
+        service: state.service,
+        frequency: result.frequency,
+        estimate: `$${result.low} to $${result.high}`,
+      });
+      if (state.kind === "home") {
+        params.set("bedrooms", String(state.bedrooms));
+        params.set("bathrooms", String(state.bathrooms));
+      } else {
+        params.set("sqft", String(state.sqft));
+      }
+      if (state.extras.length) params.set("extras", state.extras.join(","));
+      book.href = `/book/?${params}`;
+    };
+
+    form.addEventListener("change", (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.name === "kind") state.kind = input.value as Choice["kind"];
+      if (input.name === "service") state.service = input.value as Choice["service"];
+      if (input.name === "frequency") state.frequency = input.value as Choice["frequency"];
+      if (input.name === "extras") {
+        state.extras = [...form.querySelectorAll<HTMLInputElement>('input[name="extras"]:checked')].map((i) => i.value);
+      }
+      update();
+    });
+    form.querySelector<HTMLInputElement>('input[name="sqft"]')?.addEventListener("input", (event) => {
+      state.sqft = Number((event.target as HTMLInputElement).value);
+      sqftOut.textContent = `${state.sqft.toLocaleString("en-US")} sq ft`;
+      update();
+    });
+    form.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.step as "bedrooms" | "bathrooms";
+        const limits = pricing.home[key];
+        state[key] = Math.min(limits.max, Math.max(limits.min, state[key] + Number(btn.dataset.by)));
+        form.querySelector<HTMLOutputElement>(`#${key}`)!.textContent = String(state[key]);
+        update();
+      });
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+    });
+    update();
+  });
+</script>
+
+<style>
+  .estimator {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow:
+      0 1px 2px rgb(19 32 47 / 0.05),
+      0 12px 32px rgb(19 32 47 / 0.07);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 500;
+  }
+  legend,
+  .stepper > span,
+  .slider > span {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .kind,
+  .seg {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    background: var(--raised);
+    border-radius: 12px;
+  }
+  .kind {
+    grid-template-columns: 1fr 1fr;
+  }
+  .seg.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .seg.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kind label,
+  .seg label {
+    position: relative;
+  }
+  .kind input,
+  .seg input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .kind span,
+  .seg span {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--ink-2);
+    line-height: 1.25;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .seg small {
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .kind input:checked + span,
+  .seg input:checked + span {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgb(19 32 47 / 0.1);
+  }
+  .kind input:focus-visible + span,
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .seg input:disabled + span {
+    opacity: 0.45;
+  }
+  .rooms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stepper {
+    display: grid;
+  }
+  .ctrl {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .ctrl button {
+    height: 42px;
+    border: 0;
+    background: var(--raised);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease);
+  }
+  .ctrl button:hover {
+    background: #e0e6ee;
+  }
+  output {
+    text-align: center;
+    font-size: 17px;
+  }
+  .slider {
+    display: grid;
+  }
+  .slider > span {
+    display: flex;
+    justify-content: space-between;
+  }
+  .slider output {
+    color: var(--ink);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .move-note {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .extras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+  }
+  .extras label {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .extras input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .result {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .price {
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .per {
+    font-size: 13px;
+    max-width: 22rem;
+  }
+  @media (max-width: 520px) {
+    .estimator {
+      padding: 20px 16px;
+    }
+    .seg.four {
+      grid-template-columns: 1fr 1fr;
+    }
+    .extras {
+      grid-template-columns: 1fr;
+    }
+    .price {
+      font-size: 30px;
+    }
+  }
+</style>

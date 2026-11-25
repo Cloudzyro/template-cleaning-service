@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found">
+  <section class="wrap nf">
+    <h1 class="h1">We couldn't find that page</h1>
+    <p class="lede">It may have moved. You can check your price on the home page or see what each clean covers.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Check your price</a>
+      <a class="btn btn-quiet" href="/services/">Services</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    padding-block: 120px 160px;
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>

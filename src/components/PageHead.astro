@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<header class="page-head wrap">
+  <h1 class="h1">{title}</h1>
+  {intro && <p class="lede">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-head {
+    padding-top: clamp(48px, 7vw, 88px);
+    padding-bottom: clamp(32px, 4vw, 48px);
+    max-width: var(--wrap);
+  }
+  h1 {
+    max-width: 20ch;
+  }
+  .lede {
+    margin-top: 16px;
+  }
+</style>

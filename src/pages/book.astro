@@ -1,0 +1,322 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { site, services, pricing, timeWindows, guarantee } from "../data/site";
+
+// Sends to PUBLIC_FORM_ENDPOINT (Formspree, Basin, a Supabase function or similar).
+// With no endpoint set, sending opens the visitor's email app instead.
+// The estimator's choices arrive as query parameters and fill the form in.
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? "";
+const subject = `Booking request for ${site.fullName}`;
+---
+
+<Base title="Book a clean" description={`Request a home or office clean from ${site.fullName}. We confirm by email within one working day.`}>
+  <PageHead title="Book a clean" intro="Choose a day and a time window. We confirm by email within one working day, and nothing is charged until after the visit." />
+
+  <div class="wrap layout">
+    <form
+      class="book"
+      method="post"
+      action={endpoint || `mailto:${site.email}`}
+      data-endpoint={endpoint}
+      data-email={site.email}
+      data-subject={subject}
+    >
+      {
+        !endpoint && (
+          <p class="note" role="note">
+            This form isn't connected yet, so sending it opens your email app. You can also write to{" "}
+            <a href={`mailto:${site.email}?subject=${encodeURIComponent(subject)}`}>{site.email}</a>.
+          </p>
+        )
+      }
+      <input type="hidden" name="_subject" value={subject} />
+      <input type="hidden" name="estimate" value="" />
+
+      <fieldset>
+        <legend>The clean</legend>
+        <div class="row">
+          <label class="field">
+            <span>Place</span>
+            <select name="kind">
+              <option value="home">Home</option>
+              <option value="office">Office</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Service</span>
+            <select name="service">
+              {services.filter((s) => s.id !== "office").map((s) => <option value={s.id}>{s.name}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>How often</span>
+            <select name="frequency">
+              {pricing.frequencies.map((f) => <option value={f.id}>{f.label}</option>)}
+            </select>
+          </label>
+        </div>
+        <div class="row home-only">
+          <label class="field">
+            <span>Bedrooms</span>
+            <input name="bedrooms" type="number" min={pricing.home.bedrooms.min} max={pricing.home.bedrooms.max} value={pricing.home.bedrooms.default} />
+          </label>
+          <label class="field">
+            <span>Bathrooms</span>
+            <input name="bathrooms" type="number" min={pricing.home.bathrooms.min} max={pricing.home.bathrooms.max} value={pricing.home.bathrooms.default} />
+          </label>
+        </div>
+        <div class="row office-only" hidden>
+          <label class="field">
+            <span>Floor area <span class="hint">(sq ft)</span></span>
+            <input name="sqft" type="number" min={pricing.office.sqft.min} max={pricing.office.sqft.max} step={pricing.office.sqft.step} value={pricing.office.sqft.default} />
+          </label>
+        </div>
+        <div class="extras" role="group" aria-label="Extras">
+          {
+            pricing.extras.map((e) => (
+              <label>
+                <input type="checkbox" name="extras" value={e.id} />
+                <span>{e.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>When and where</legend>
+        <div class="row">
+          <label class="field"><span>Date</span><input name="date" type="date" required /></label>
+          <label class="field">
+            <span>Time window</span>
+            <select name="window">{timeWindows.map((w) => <option>{w}</option>)}</select>
+          </label>
+        </div>
+        <label class="field"><span>Address</span><input name="address" autocomplete="street-address" required /></label>
+        <label class="field">
+          <span>Access notes <span class="hint">(lockbox, door code, parking, pets)</span></span>
+          <textarea name="access" rows="3"></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>You</legend>
+        <div class="row">
+          <label class="field"><span>Name</span><input name="name" autocomplete="name" required /></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+          <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" /></label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Request this booking</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <aside class="summary" aria-live="polite">
+      <h2>Your estimate</h2>
+      <p class="price tnum" data-estimate>Check your price on the home page</p>
+      <p class="muted small">We'll confirm the final price by email before the visit.</p>
+      <a class="text-link small" href="/">Change your choices</a>
+      <div class="g">
+        <h3>{guarantee.points[0].title}</h3>
+        <p class="small">{guarantee.points[0].text}</p>
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("form.book").forEach((form) => {
+    const params = new URLSearchParams(window.location.search);
+    const set = (name: string) => {
+      const value = params.get(name);
+      const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+      if (value && el && "value" in el) el.value = value;
+    };
+    ["kind", "service", "frequency", "bedrooms", "bathrooms", "sqft"].forEach(set);
+    const extras = (params.get("extras") ?? "").split(",");
+    form.querySelectorAll<HTMLInputElement>('input[name="extras"]').forEach((box) => {
+      box.checked = extras.includes(box.value);
+    });
+    const estimate = params.get("estimate");
+    if (estimate) {
+      (form.elements.namedItem("estimate") as HTMLInputElement).value = estimate;
+      const out = document.querySelector<HTMLElement>("[data-estimate]");
+      if (out) out.textContent = `${estimate} per visit`;
+    }
+
+    const kind = form.elements.namedItem("kind") as HTMLSelectElement;
+    const toggle = () => {
+      form.querySelector<HTMLElement>(".home-only")!.hidden = kind.value !== "home";
+      form.querySelector<HTMLElement>(".office-only")!.hidden = kind.value !== "office";
+    };
+    kind.addEventListener("change", toggle);
+    toggle();
+
+    const date = form.elements.namedItem("date") as HTMLInputElement;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    date.min = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+
+    const status = form.querySelector<HTMLElement>(".status")!;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { endpoint, email, subject } = form.dataset;
+      const data = new FormData(form);
+      // Hidden fields for the place type that wasn't chosen aren't sent
+      if (kind.value === "home") data.delete("sqft");
+      else {
+        data.delete("bedrooms");
+        data.delete("bathrooms");
+      }
+
+      if (!endpoint) {
+        const lines: string[] = [];
+        for (const [key, value] of data.entries()) {
+          if (key.startsWith("_") || !String(value).trim()) continue;
+          lines.push(`${key}: ${value}`);
+        }
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject ?? "")}&body=${encodeURIComponent(lines.join("\n"))}`;
+        status.textContent = "Your email app should open with your booking filled in.";
+        return;
+      }
+
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      button.disabled = true;
+      status.textContent = "Sending";
+      try {
+        const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.textContent = "Thanks. We'll confirm your booking by email within one working day.";
+      } catch {
+        status.textContent = "";
+        status.append("Sorry, that didn't send. Please email us at ");
+        const link = Object.assign(document.createElement("a"), { href: `mailto:${email}`, textContent: email });
+        status.append(link, ".");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+    align-items: start;
+    padding-bottom: 112px;
+  }
+  .book {
+    display: grid;
+    gap: 32px;
+    padding: clamp(20px, 4vw, 32px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  fieldset {
+    display: grid;
+    gap: 16px;
+  }
+  legend {
+    width: 100%;
+    font-size: 18px;
+    font-weight: 500;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+  }
+  .extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .extras label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .extras input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .note {
+    font-size: 14px;
+    color: var(--ink-2);
+    background: var(--raised);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .status {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .summary {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    gap: 8px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .summary h2 {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .price {
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .small {
+    font-size: 14px;
+  }
+  .g {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .g h3 {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .g p {
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .summary {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { site } from "../data/site";
+
+const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label={`${site.fullName}, home`}>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.8" />
+        <path d="M7.5 12.5l3 3 6-7" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      {site.name}
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          site.nav.map((n) => (
+            <li>
+              <a href={n.href} aria-current={path === n.href ? "page" : undefined}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="phone tnum" href={`tel:${site.phone.replace(/[^0-9]/g, "")}`}>{site.phone}</a>
+    <a class="btn btn-primary btn-sm" href="/book/">Book a clean</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 18px;
+    text-decoration: none;
+    margin-right: auto;
+  }
+  nav ul {
+    display: flex;
+    gap: 4px;
+  }
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 15px;
+    transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  }
+  nav a:hover {
+    color: var(--ink);
+  }
+  nav a[aria-current="page"] {
+    color: var(--ink);
+    background: var(--raised);
+  }
+  .phone {
+    font-size: 15px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .phone:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 1000px) {
+    .phone {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .bar {
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding-block: 12px;
+    }
+    nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+    }
+    nav ul {
+      gap: 0;
+    }
+    nav a {
+      white-space: nowrap;
+      padding-inline: 10px;
+      font-size: 14px;
+    }
+    nav li:first-child a {
+      padding-left: 0;
+    }
+  }
+</style>

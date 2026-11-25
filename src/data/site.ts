@@ -58,7 +58,7 @@ export const pricing = {
   frequencies: [
     { id: "once", label: "One time", discount: 0 },
     { id: "weekly", label: "Weekly", discount: 0.2 },
-    { id: "biweekly", label: "Every 2 weeks", discount: 0.15 },
+    { id: "biweekly", label: "Biweekly", discount: 0.15 },
     { id: "monthly", label: "Monthly", discount: 0.1 },
   ] as { id: FrequencyId; label: string; discount: number }[],
   extras: [

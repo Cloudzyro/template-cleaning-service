@@ -98,7 +98,7 @@ const o = pricing.office;
       <p class="price tnum">
         $<span data-low>{first.low}</span> to $<span data-high>{first.high}</span>
       </p>
-      <p class="per muted" data-per>Every 2 weeks, 15% off. Your first visit is at the one-time price.</p>
+      <p class="per muted" data-per>Biweekly, 15% off. Your first visit is at the one-time price.</p>
     </div>
     <a class="btn btn-primary" href="/book/" data-book>Book this clean</a>
   </div>
@@ -216,8 +216,8 @@ const o = pricing.office;
 <style>
   .estimator {
     display: grid;
-    gap: 20px;
-    padding: 24px;
+    gap: 16px;
+    padding: 20px 24px 24px;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -240,7 +240,7 @@ const o = pricing.office;
   .slider > span {
     font-size: 14px;
     color: var(--ink-2);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     padding: 0;
   }
   .kind,
@@ -276,8 +276,8 @@ const o = pricing.office;
   .seg span {
     display: grid;
     place-items: center;
-    min-height: 40px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 4px 8px;
     border-radius: 8px;
     font-size: 14px;
     text-align: center;
@@ -287,7 +287,7 @@ const o = pricing.office;
   }
   .seg small {
     font-size: 12px;
-    color: var(--accent);
+    color: var(--ink-3);
   }
   .kind input:checked + span,
   .seg input:checked + span {
@@ -320,7 +320,7 @@ const o = pricing.office;
     overflow: hidden;
   }
   .ctrl button {
-    height: 42px;
+    height: 38px;
     border: 0;
     background: var(--raised);
     font-size: 18px;
@@ -362,7 +362,7 @@ const o = pricing.office;
     grid-template-columns: 18px 1fr auto;
     gap: 8px;
     align-items: center;
-    min-height: 32px;
+    min-height: 28px;
     font-size: 14px;
     cursor: pointer;
   }
@@ -378,7 +378,7 @@ const o = pricing.office;
     align-items: end;
     gap: 16px;
     flex-wrap: wrap;
-    padding-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--line);
   }
   .label {

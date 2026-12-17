@@ -26,7 +26,7 @@ const o = pricing.office;
         serviceOptions.map((s, i) => (
           <label>
             <input type="radio" name="service" value={s.id} checked={i === 0} />
-            <span>{s.name.replace(" or move out", "/out").replace(" clean", "")}</span>
+            <span>{s.name.replace(" clean", "")}</span>
           </label>
         ))
       }
@@ -54,7 +54,7 @@ const o = pricing.office;
 
   <div class="group office-only" hidden>
     <label class="slider">
-      <span>Floor area <output class="tnum" id="sqft-out">{o.sqft.default.toLocaleString("en-US")} sq ft</output></span>
+      <span>Floor area <output class="tnum" id="sqft-out">{o.sqft.default.toLocaleString("en-GB")} m²</output></span>
       <input type="range" name="sqft" min={o.sqft.min} max={o.sqft.max} step={o.sqft.step} value={o.sqft.default} />
     </label>
   </div>
@@ -74,7 +74,7 @@ const o = pricing.office;
         ))
       }
     </div>
-    <p class="move-note muted" hidden>Move-in and move-out cleans are one visit.</p>
+    <p class="move-note muted" hidden>End of tenancy cleans are one visit.</p>
   </fieldset>
 
   <fieldset class="group">
@@ -85,7 +85,7 @@ const o = pricing.office;
           <label>
             <input type="checkbox" name="extras" value={e.id} />
             <span>{e.label}</span>
-            <span class="tnum muted">+${e.price}</span>
+            <span class="tnum muted">+£{e.price}</span>
           </label>
         ))
       }
@@ -96,9 +96,9 @@ const o = pricing.office;
     <div>
       <p class="label">Estimate per visit</p>
       <p class="price tnum">
-        $<span data-low>{first.low}</span> to $<span data-high>{first.high}</span>
+        £<span data-low>{first.low}</span> to £<span data-high>{first.high}</span>
       </p>
-      <p class="per muted" data-per>Biweekly, 15% off. Your first visit is at the one-time price.</p>
+      <p class="per muted" data-per>Fortnightly, 15% off. Your first visit is at the one-time price.</p>
     </div>
     <a class="btn btn-primary" href="/book/" data-book>Book this clean</a>
   </div>
@@ -170,7 +170,7 @@ const o = pricing.office;
         kind: state.kind,
         service: state.service,
         frequency: result.frequency,
-        estimate: `$${result.low} to $${result.high}`,
+        estimate: `£${result.low} to £${result.high}`,
       });
       if (state.kind === "home") {
         params.set("bedrooms", String(state.bedrooms));
@@ -194,7 +194,7 @@ const o = pricing.office;
     });
     form.querySelector<HTMLInputElement>('input[name="sqft"]')?.addEventListener("input", (event) => {
       state.sqft = Number((event.target as HTMLInputElement).value);
-      sqftOut.textContent = `${state.sqft.toLocaleString("en-US")} sq ft`;
+      sqftOut.textContent = `${state.sqft.toLocaleString("en-GB")} m²`;
       update();
     });
     form.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((btn) => {

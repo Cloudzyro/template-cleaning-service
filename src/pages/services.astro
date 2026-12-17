@@ -4,7 +4,7 @@ import PageHead from "../components/PageHead.astro";
 import { services, notIncluded, pricing } from "../data/site";
 ---
 
-<Base title="Services" description="Standard, deep, move-in and move-out, and office cleaning, with the checklist we work from in every room.">
+<Base title="Services" description="Standard, deep, end of tenancy and office cleaning, with the checklist we work from in every room.">
   <PageHead
     title="What each clean covers"
     intro="Your team works from these checklists on every visit. Anything on the list that gets missed, we come back for."
@@ -23,7 +23,7 @@ import { services, notIncluded, pricing } from "../data/site";
             <p class="time muted">{s.time}</p>
             <p class="summary">{s.summary}</p>
             <a class="btn btn-quiet btn-sm" href={s.id === "office" ? "/book/?kind=office" : `/book/?service=${s.id}`}>
-              Book a {s.name.toLowerCase().replace("move in or move out", "move-in or move-out clean")}
+              Book a {s.name.toLowerCase().replace("end of tenancy", "end of tenancy clean")}
             </a>
           </div>
           <div class="rooms">
@@ -50,7 +50,7 @@ import { services, notIncluded, pricing } from "../data/site";
             pricing.extras.map((e) => (
               <tr>
                 <th scope="row">{e.label}</th>
-                <td class="tnum">${e.price}</td>
+                <td class="tnum">£{e.price}</td>
               </tr>
             ))
           }

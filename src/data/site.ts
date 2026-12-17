@@ -3,70 +3,70 @@
 // Change it and rebuild; no component needs editing.
 
 export const site = {
-  name: "Brightwell",
-  fullName: "Brightwell Home & Office Cleaning",
-  tagline: "House and office cleaning in Halden Park",
+  name: "Pennyfield",
+  fullName: "Pennyfield Home & Office Cleaning",
+  tagline: "House and office cleaning in Chorlton and south Manchester",
   description:
-    "Home and office cleaning in Halden Park and the towns around it. See your price before you book, with a checklist for every room and a 24-hour re-clean guarantee.",
-  phone: "(614) 555-0148",
-  email: "hello@brightwellclean.example",
+    "Home and office cleaning in Chorlton and the neighbourhoods around it. See your price before you book, with a checklist for every room and a 24-hour re-clean guarantee.",
+  phone: "0161 496 0148",
+  email: "hello@pennyfieldclean.example",
   hours: [
-    { days: "Monday to Friday", time: "7:30am to 6pm" },
+    { days: "Monday to Friday", time: "7.30am to 6pm" },
     { days: "Saturday", time: "8am to 2pm" },
     { days: "Sunday", time: "Closed" },
   ],
   address: {
-    street: "212 Mercer Avenue, Suite 3",
-    city: "Halden Park",
-    region: "OH",
-    postal: "43224",
-    country: "US",
+    street: "18 Beech Road",
+    city: "Chorlton, Manchester",
+    postal: "M21 9EL",
+    country: "GB",
   },
   founded: 2014,
-  facts: ["Insured and bonded", "Background-checked cleaners", "Same team each visit"],
+  facts: ["Fully insured", "DBS-checked cleaners", "Same team each visit"],
   nav: [
     { href: "/services/", label: "Services" },
-    { href: "/areas/", label: "Service areas" },
+    { href: "/areas/", label: "Areas we cover" },
     { href: "/guarantee/", label: "Guarantee and FAQ" },
   ],
 };
 
 export const hero = {
-  title: "Cleaning for homes and offices in Halden Park, priced before you book",
+  title: "Cleaning for homes and offices in south Manchester, priced before you book",
   intro:
     "Pick your rooms and how often, and the price shows up here. The same two-person team comes each visit and works from a written checklist.",
 };
 
-// Prices in US dollars. The estimate is a range: the total times
-// `range.low` and `range.high`, rounded to the nearest $5.
+// Prices in pounds, including VAT. The estimate is a range: the total times
+// `range.low` and `range.high`, rounded to the nearest £5.
 export type ServiceId = "standard" | "deep" | "move";
 export type FrequencyId = "once" | "weekly" | "biweekly" | "monthly";
 
 export const pricing = {
   home: {
-    base: { standard: 85, deep: 150, move: 190 } as Record<ServiceId, number>,
-    perBedroom: { standard: 20, deep: 34, move: 40 } as Record<ServiceId, number>,
-    perBathroom: { standard: 24, deep: 40, move: 45 } as Record<ServiceId, number>,
+    base: { standard: 65, deep: 120, move: 160 } as Record<ServiceId, number>,
+    perBedroom: { standard: 15, deep: 26, move: 32 } as Record<ServiceId, number>,
+    perBathroom: { standard: 18, deep: 30, move: 35 } as Record<ServiceId, number>,
     bedrooms: { min: 0, max: 6, default: 2 },
     bathrooms: { min: 1, max: 5, default: 2 },
   },
   office: {
-    perSqft: { standard: 0.09, deep: 0.16, move: 0.18 } as Record<ServiceId, number>,
-    minimum: 140,
-    sqft: { min: 500, max: 10000, step: 250, default: 1500 },
+    perSqft: { standard: 0.8, deep: 1.4, move: 1.6 } as Record<ServiceId, number>,
+    minimum: 110,
+    // Floor area in square metres.
+    sqft: { min: 50, max: 1000, step: 25, default: 150 },
   },
   frequencies: [
     { id: "once", label: "One time", discount: 0 },
     { id: "weekly", label: "Weekly", discount: 0.2 },
-    { id: "biweekly", label: "Biweekly", discount: 0.15 },
+    { id: "biweekly", label: "Fortnightly", discount: 0.15 },
     { id: "monthly", label: "Monthly", discount: 0.1 },
   ] as { id: FrequencyId; label: string; discount: number }[],
   extras: [
     { id: "oven", label: "Inside the oven", price: 35 },
-    { id: "fridge", label: "Inside the fridge", price: 30 },
-    { id: "windows", label: "Inside windows", price: 45 },
-    { id: "cabinets", label: "Inside cabinets", price: 40 },
-    { id: "laundry", label: "Wash and fold, 1 load", price: 25 },
+    { id: "fridge", label: "Inside the fridge", price: 25 },
+    { id: "windows", label: "Inside windows", price: 35 },
+    { id: "cabinets", label: "Inside cupboards", price: 30 },
+    { id: "laundry", label: "Ironing, 1 basket", price: 25 },
   ],
   range: { low: 0.92, high: 1.08 },
 };
@@ -87,19 +87,19 @@ export const services: {
       {
         room: "Kitchen",
         tasks: [
-          "Counters, backsplash and sink scrubbed",
-          "Stovetop and outside of appliances wiped",
+          "Worktops, splashback and sink scrubbed",
+          "Hob and outside of appliances wiped",
           "Microwave cleaned inside and out",
           "Floor vacuumed and mopped",
-          "Trash taken out and liner replaced",
+          "Bins emptied and liners replaced",
         ],
       },
       {
         room: "Bathrooms",
         tasks: [
-          "Toilet, tub and shower scrubbed",
-          "Mirrors and fixtures polished",
-          "Sink and counter cleaned",
+          "Toilet, bath and shower scrubbed",
+          "Mirrors and taps polished",
+          "Basin and surfaces cleaned",
           "Floor mopped",
         ],
       },
@@ -107,7 +107,7 @@ export const services: {
         room: "Bedrooms and living areas",
         tasks: [
           "Dusting of reachable surfaces",
-          "Beds made, linens changed if left out",
+          "Beds made, bedding changed if left out",
           "Floors vacuumed and mopped",
           "Light switches and door handles wiped",
         ],
@@ -118,14 +118,14 @@ export const services: {
     id: "deep",
     name: "Deep clean",
     time: "4 to 6 hours for a 2-bedroom home",
-    summary: "Everything in the standard clean, plus the build-up: baseboards, doors, vents and grout. Good for a first visit.",
+    summary: "Everything in the standard clean, plus the build-up: skirting boards, doors, vents and grout. Good for a first visit.",
     rooms: [
       {
         room: "Kitchen",
         tasks: [
           "Everything in the standard clean",
-          "Cabinet fronts and handles degreased",
-          "Range hood and filter cleaned",
+          "Cupboard fronts and handles degreased",
+          "Cooker hood and filter cleaned",
           "Behind and under movable appliances",
         ],
       },
@@ -134,15 +134,15 @@ export const services: {
         tasks: [
           "Everything in the standard clean",
           "Grout scrubbed",
-          "Hard water and soap scum removed",
-          "Exhaust fan cover dusted",
+          "Limescale and soap scum removed",
+          "Extractor fan cover dusted",
         ],
       },
       {
         room: "Whole home",
         tasks: [
-          "Baseboards and door frames washed",
-          "Vents and ceiling fans dusted",
+          "Skirting boards and door frames washed",
+          "Vents and light fittings dusted",
           "Window sills and tracks cleaned",
           "Furniture moved where safe to vacuum under",
         ],
@@ -151,14 +151,14 @@ export const services: {
   },
   {
     id: "move",
-    name: "Move in or move out",
+    name: "End of tenancy",
     time: "5 to 7 hours for an empty 2-bedroom home",
-    summary: "An empty home cleaned top to bottom for handover, including inside every cabinet, drawer and appliance.",
+    summary: "An empty home cleaned top to bottom for check-out or moving in, including inside every cupboard, drawer and appliance.",
     rooms: [
       {
         room: "Kitchen",
         tasks: [
-          "Inside cabinets and drawers",
+          "Inside cupboards and drawers",
           "Inside oven, fridge and dishwasher",
           "Walls spot-cleaned",
           "Floor scrubbed by hand at the edges",
@@ -166,13 +166,13 @@ export const services: {
       },
       {
         room: "Bathrooms",
-        tasks: ["Everything in the deep clean", "Inside vanities and medicine cabinets", "Shower doors and tracks"],
+        tasks: ["Everything in the deep clean", "Inside vanity units and bathroom cabinets", "Shower doors and tracks"],
       },
       {
         room: "Every room",
         tasks: [
-          "Closets, shelves and rods wiped",
-          "Light fixtures dusted",
+          "Wardrobes, shelves and rails wiped",
+          "Light fittings dusted",
           "Interior windows and sills",
           "Floors cleaned edge to edge",
         ],
@@ -183,23 +183,23 @@ export const services: {
     id: "office",
     name: "Office cleaning",
     time: "After hours, on your schedule",
-    summary: "Desks, kitchens, restrooms and floors for offices up to 10,000 square feet, before or after your working day.",
+    summary: "Desks, kitchens, toilets and floors for offices up to 1,000 square metres, before or after your working day.",
     rooms: [
       {
         room: "Workspace",
         tasks: [
           "Desks and shared surfaces wiped",
-          "Trash and recycling emptied",
+          "Bins and recycling emptied",
           "Floors vacuumed and mopped",
           "Glass doors and partitions",
         ],
       },
       {
-        room: "Kitchen and break room",
-        tasks: ["Counters, sink and tables", "Outside of appliances", "Microwave inside and out", "Dishwasher loaded and run"],
+        room: "Kitchen and tea point",
+        tasks: ["Worktops, sink and tables", "Outside of appliances", "Microwave inside and out", "Dishwasher loaded and run"],
       },
       {
-        room: "Restrooms",
+        room: "Toilets",
         tasks: ["Toilets, sinks and mirrors", "Supplies restocked from your stock", "Floors mopped and disinfected"],
       },
     ],
@@ -207,10 +207,10 @@ export const services: {
 ];
 
 export const notIncluded = [
-  "Outside windows or anything that needs a ladder over 6 feet",
-  "Mold, biohazards, pest droppings or post-construction dust",
+  "Outside windows or anything that needs a ladder over 2 metres",
+  "Mould, biohazards, pest droppings or builders' dust",
   "Moving furniture heavier than one person can lift",
-  "Carpet shampooing or upholstery cleaning",
+  "Carpet or upholstery shampooing",
   "Washing dishes left in the sink beyond one load",
 ];
 
@@ -225,9 +225,9 @@ export const guarantee = {
   text: "Tell us within 24 hours of a visit and we'll return to re-clean the room at no charge. If it's still not right, you don't pay for that visit.",
   points: [
     { title: "Re-clean within 24 hours", text: "Call, email or reply to your confirmation. Photos help but aren't required." },
-    { title: "Insured and bonded", text: "General liability insurance and a bond cover your home and belongings while we work." },
-    { title: "Background-checked cleaners", text: "Every cleaner is employed by Brightwell, not subcontracted, and checked before their first visit." },
-    { title: "Free to change or cancel", text: "Move or cancel a visit up to 24 hours before at no cost. Later than that is a $40 fee." },
+    { title: "Fully insured", text: "Public liability insurance covers your home and belongings while we work." },
+    { title: "DBS-checked cleaners", text: "Every cleaner is employed by Pennyfield, not subcontracted, paid at least the Real Living Wage and DBS-checked before their first visit." },
+    { title: "Free to change or cancel", text: "Move or cancel a visit up to 24 hours before at no cost. Later than that is a £30 fee." },
   ],
 };
 
@@ -246,7 +246,7 @@ export const faq = [
   },
   {
     q: "How do recurring discounts work?",
-    a: "Weekly visits are 20% off, every two weeks 15% and monthly 10%. Your first visit is billed at the one-time price because it usually takes longer.",
+    a: "Weekly visits are 20% off, fortnightly 15% and monthly 10%. Your first visit is billed at the one-time price because it usually takes longer.",
   },
   {
     q: "Do you clean homes with pets?",
@@ -254,19 +254,19 @@ export const faq = [
   },
   {
     q: "How do I pay?",
-    a: "We charge the card on file the evening after each visit, once you've had a chance to look around.",
+    a: "We take payment from the card you saved the evening after each visit, once you've had a chance to look around. Prices include VAT.",
   },
 ];
 
 // Service areas. `shape` is the outline of each area on the drawn map
 // (SVG points in a 480 x 360 box) and `label` is where its name sits.
 export const areas = [
-  { name: "Halden Park", zips: ["43219", "43224"], note: "Home base, same-week visits", shape: "160,120 290,100 320,200 220,240 150,210", label: [228, 168] },
-  { name: "Westerly", zips: ["43204", "43228"], note: "Weekdays and Saturdays", shape: "30,90 160,120 150,210 60,250 20,170", label: [92, 170] },
-  { name: "Mill Creek", zips: ["43230"], note: "Weekdays and Saturdays", shape: "290,100 420,70 460,170 320,200", label: [376, 140] },
-  { name: "Ashford Hills", zips: ["43082", "43081"], note: "Weekdays", shape: "160,120 30,90 70,20 230,20 290,100", label: [150, 66] },
-  { name: "Riverside", zips: ["43207", "43206"], note: "Weekdays", shape: "150,210 220,240 240,340 70,340 60,250", label: [152, 290] },
-  { name: "Grantham", zips: ["43232"], note: "Tuesdays and Thursdays", shape: "220,240 320,200 460,170 450,340 240,340", label: [340, 274] },
+  { name: "Chorlton", zips: ["M21"], note: "Home base, same-week visits", shape: "160,120 290,100 320,200 220,240 150,210", label: [228, 168] },
+  { name: "Stretford", zips: ["M32"], note: "Weekdays and Saturdays", shape: "30,90 160,120 150,210 60,250 20,170", label: [92, 170] },
+  { name: "Levenshulme", zips: ["M19"], note: "Weekdays and Saturdays", shape: "290,100 420,70 460,170 320,200", label: [376, 140] },
+  { name: "Whalley Range", zips: ["M16"], note: "Weekdays", shape: "160,120 30,90 70,20 230,20 290,100", label: [150, 66] },
+  { name: "Sale", zips: ["M33"], note: "Weekdays", shape: "150,210 220,240 240,340 70,340 60,250", label: [152, 290] },
+  { name: "Didsbury", zips: ["M20"], note: "Tuesdays and Thursdays", shape: "220,240 320,200 460,170 450,340 240,340", label: [340, 274] },
 ];
 
 export const timeWindows = ["8am to 11am", "11am to 2pm", "2pm to 5pm"];

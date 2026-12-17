@@ -15,7 +15,7 @@ No gradients, glows, gradient text, emoji, pill badges, uppercase tracked labels
 
 ## Direction
 
-- Product: a home and office cleaning company in Halden Park, for people who want to know the price before they book
+- Product: a home and office cleaning company in Chorlton, south Manchester, for people who want to know the price before they book
 - Character: fresh, exact, reassuring
 - World: folded linen, a clean counter, a printed checklist on a clipboard; cool, faintly blue whites with soap blue as the one accent
 - Moments: the instant price estimator in the hero, with the price range that tweens as options change, and the room checklists
@@ -24,7 +24,7 @@ No gradients, glows, gradient text, emoji, pill badges, uppercase tracked labels
 ## Changes
 
 - Spacing: estimator gaps 20 to 16, segment rows 40 to 36, steppers 42 to 38, hero padding trimmed, so the whole estimator and its button fit the first screen at 1280 x 800
-- Color: discounts and hero fact dots moved to muted ink; blue now marks the primary buttons, the selected checklist ticks and links
+- Colour: discounts and hero fact dots moved to muted ink; blue now marks the primary buttons, the selected checklist ticks and links
 - Copy: "Every 2 weeks" became "Biweekly" so all four frequency options sit on one line (the FAQ still spells out every two weeks)
 - Type: no change needed (Lexend at 400 and 500, tabular figures on prices)
 - Layout: first screen composed as a whole, headline centered against the estimator
@@ -33,3 +33,7 @@ No gradients, glows, gradient text, emoji, pill badges, uppercase tracked labels
 
 screenshot-2: Services page, the standard and deep clean checklists room by room
 screenshot-3: Booking form filled in from the estimator, with the estimate beside it
+
+## UK edition (17 December 2026)
+
+Rewritten for a British company: Pennyfield Home & Office Cleaning, Chorlton, Manchester. UK English, pounds including VAT, fortnightly visits, end of tenancy cleans, DBS-checked cleaners, office floor area in square metres, a postcode check that matches the outward code, Manchester drama phone number.

@@ -5,21 +5,21 @@ import AreaMap from "../components/AreaMap.astro";
 import { site, areas } from "../data/site";
 ---
 
-<Base title="Service areas" description={`Towns and ZIP codes ${site.fullName} covers around ${site.address.city}.`}>
-  <PageHead title="Service areas" intro={`Six towns around ${site.address.city}. Not sure if you're in? Check your ZIP code below.`} />
+<Base title="Areas we cover" description={`Areas and postcodes ${site.fullName} covers in south Manchester.`}>
+  <PageHead title="Areas we cover" intro="Six neighbourhoods in south Manchester. Not sure if you're in? Check your postcode below." />
 
-  <section class="wrap layout" aria-label="Towns and ZIP codes">
+  <section class="wrap layout" aria-label="Areas and postcodes">
     <div>
       <form class="zip" role="search" data-zip>
         <label class="field">
-          <span>Your ZIP code</span>
-          <input name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="43224" autocomplete="postal-code" />
+          <span>Your postcode</span>
+          <input name="zip" maxlength="8" placeholder="M21 9EL" autocomplete="postal-code" autocapitalize="characters" />
         </label>
         <p class="result" role="status" aria-live="polite"></p>
       </form>
       <table>
         <thead>
-          <tr><th scope="col">Town</th><th scope="col">ZIP codes</th><th scope="col">Visits</th></tr>
+          <tr><th scope="col">Area</th><th scope="col">Postcodes</th><th scope="col">Visits</th></tr>
         </thead>
         <tbody>
           {
@@ -47,9 +47,12 @@ import { site, areas } from "../data/site";
       e.preventDefault();
     });
     input.addEventListener("input", () => {
-      const zip = input.value.trim();
+      // Match on the first half of the postcode (M21 9EL is in M21).
+      const typed = input.value.trim().toUpperCase().replace(/\s+/g, " ");
+      const compact = typed.replace(/ /g, "");
+      const zip = typed.includes(" ") ? typed.split(" ")[0] : compact.length > 4 ? compact.slice(0, -3) : compact;
       rows.forEach((r) => r.classList.remove("match"));
-      if (zip.length < 5) {
+      if (zip.length < 2 || !/^[A-Z]{1,2}[0-9]/.test(zip)) {
         result.textContent = "";
         return;
       }

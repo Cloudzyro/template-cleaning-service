@@ -33,7 +33,7 @@ export function estimate(c: Choice) {
     total = Math.max(pricing.office.minimum, pricing.office.perSqft[c.service] * c.sqft);
   }
   total += pricing.extras.filter((e) => c.extras.includes(e.id)).reduce((sum, e) => sum + e.price, 0);
-  // Move-in and move-out cleans are one time only
+  // End of tenancy cleans are one time only
   const frequency = c.service === "move" ? "once" : c.frequency;
   const discount = pricing.frequencies.find((f) => f.id === frequency)?.discount ?? 0;
   const perVisit = total * (1 - discount);
